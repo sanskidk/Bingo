@@ -304,7 +304,7 @@ sched();
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,LS=false,rec=null,wl=null,mb=document.getElementById('mic'),tt,tel=document.getElementById('toast');
 function toast(t){tel.textContent=t;tel.className='on';clearTimeout(tt);tt=setTimeout(function(){tel.className=''},2800)}
 var LANGS=[
-{c:'da-DK',n:'Dansk',ig:['og','nummer','numre','nr','tal','næste','banko'],cu:'og',sfx:'indstyve',U:['en et','to','tre','fire','fem','seks','syv','otte','ni'],X:['ti','elleve','tolv','tretten','fjorten','femten','seksten','sytten','atten','nitten'],T:['tyve','tredive','fyrre','halvtreds','treds tres','halvfjerds','firs','halvfems']},
+{c:'da-DK',n:'Dansk',ig:['og','nummer','numre','nr','tal','næste','banko','så','den','det','der','er','vi','skal','have','kom','kommer','ja','nej','okay','ok','lige','nu','her','tak','værsgo','værsgo','hallo','hej'],cu:'og',sfx:'indstyve',U:['en et','to','tre','fire','fem','seks','syv','otte','ni'],X:['ti','elleve','tolv','tretten','fjorten','femten','seksten','sytten','atten','nitten'],T:['tyve','tredive','fyrre','halvtreds','treds tres','halvfjerds','firs','halvfems']},
 {c:'nb-NO',n:'Norsk',ig:['og','nummer','numre','nr','tall'],ct:1,U:['en ett','to','tre','fire','fem','seks','sju syv','åtte','ni'],X:['ti','elleve','tolv','tretten','fjorten','femten','seksten','sytten','atten','nitten'],T:['tjue tyve','tretti','førti','femti','seksti','sytti','åtti','nitti']},
 {c:'sv-SE',n:'Svenska',ig:['och','nummer','numret','nr','tal'],ct:1,U:['en ett','två','tre','fyra','fem','sex','sju','åtta','nio'],X:['tio','elva','tolv','tretton','fjorton','femton','sexton','sjutton','arton','nitton'],T:['tjugo','trettio','fyrtio','femtio','sextio','sjuttio','åttio','nittio']},
 {c:'fi-FI',n:'Suomi',ig:['ja','numero','numeron'],ct:1,U:['yksi','kaksi','kolme','neljä','viisi','kuusi','seitsemän','kahdeksan','yhdeksän'],X:['kymmenen','yksitoista','kaksitoista','kolmetoista','neljätoista','viisitoista','kuusitoista','seitsemäntoista','kahdeksantoista','yhdeksäntoista'],T:['kaksikymmentä','kolmekymmentä','neljäkymmentä','viisikymmentä','kuusikymmentä','seitsemänkymmentä','kahdeksankymmentä','yhdeksänkymmentä']},
@@ -474,21 +474,35 @@ function build(L){L.m={};
  if(L.ct)L.rct=new RegExp('^('+tl+')('+ul+')$');
  if(L.sfx)L.rsfx=new RegExp(L.sfx+'$')}
 LANGS.forEach(build);
-LANGS[0].al={tu:'to',toe:'to',tree:'tre',fir:'fire',sex:'seks',sæks:'seks',syve:'syv',sy:'syv',siv:'syv',åtte:'otte',åtten:'atten',otten:'atten',ny:'ni',nie:'ni',tie:'ti',elve:'elleve',eleve:'elleve',tolf:'tolv',trettn:'tretten',tredten:'tretten',fjortn:'fjorten',fjorden:'fjorten',femtn:'femten',sekstn:'seksten',sexten:'seksten',syttn:'sytten',sydten:'sytten',nittn:'nitten',tyvende:'tyve',tyv:'tyve',trediv:'tredive',fyre:'fyrre',fyrer:'fyrre',fyrr:'fyrre',fyrretyve:'fyrre',fires:'firs',fiers:'firs',halvtres:'halvtreds',halvtrads:'halvtreds',alvtreds:'halvtreds',trids:'treds',halvfjers:'halvfjerds',halvfjærds:'halvfjerds',alvfjerds:'halvfjerds',halvfemts:'halvfems',halvfæms:'halvfems',alvfems:'halvfems'};
+LANGS[0].al={tu:'to',toe:'to',tree:'tre',fir:'fire',sex:'seks',sæks:'seks',syve:'syv',sy:'syv',siv:'syv',åtte:'otte',åtten:'atten',otten:'atten',ny:'ni',nie:'ni',tie:'ti',elve:'elleve',eleve:'elleve',tolf:'tolv',trettn:'tretten',tredten:'tretten',fjortn:'fjorten',fjorden:'fjorten',femtn:'femten',sekstn:'seksten',sexten:'seksten',syttn:'sytten',sydten:'sytten',nittn:'nitten',tyvende:'tyve',tyv:'tyve',trediv:'tredive',fyre:'fyrre',fyrer:'fyrre',fyrr:'fyrre',fyrretyve:'fyrre',fires:'firs',fiers:'firs',halvtres:'halvtreds',halvtrads:'halvtreds',alvtreds:'halvtreds',halvtred:'halvtreds',trids:'treds',tres:'treds',træs:'treds',halvfjers:'halvfjerds',halvfjærds:'halvfjerds',alvfjerds:'halvfjerds',halvfemts:'halvfems',halvfæms:'halvfems',alvfems:'halvfems'};
+// Faste danske sammensætninger (især 51 vs 61 som ofte forveksles af mikrofonen)
+var DA_COMP={
+  enoghalvtreds:51,etoghalvtreds:51,tooghalvtreds:52,treoghalvtreds:53,fireoghalvtreds:54,femoghalvtreds:55,seksoghalvtreds:56,syvoghalvtreds:57,otteoghalvtreds:58,nioghalvtreds:59,
+  enogtres:61,etogtres:61,enogtreds:61,toogtres:62,toogtreds:62,treogtres:63,treogtreds:63,fireogtres:64,fireogtreds:64,femogtres:65,femogtreds:65,seksogtres:66,seksogtreds:66,syvogtres:67,syvogtreds:67,otteogtres:68,otteogtreds:68,niogtres:69,niogtreds:69,
+  enogtyve:21,toogtyve:22,treogtyve:23,fireogtyve:24,femogtyve:25,seksogtyve:26,syvogtyve:27,otteogtyve:28,niogtyve:29,
+  enogtredive:31,toogtredive:32,treogtredive:33,fireogtredive:34,femogtredive:35,seksogtredive:36,syvogtredive:37,otteogtredive:38,niogtredive:39,
+  enogfyrre:41,toogfyrre:42,treogfyrre:43,fireogfyrre:44,femogfyrre:45,seksogfyrre:46,syvogfyrre:47,otteogfyrre:48,niogfyrre:49
+};
 function lev(a,b){var m=[],i,j;for(i=0;i<=a.length;i++)m[i]=[i];for(j=1;j<=b.length;j++)m[0][j]=j;for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
 function fz(w,L){if(w.length<5)return null;var lim=w.length>=8?2:1,best=9,hit=null,amb=false;for(var k in L.m){if(k.length<4)continue;var d=lev(w,k);if(d>lim)continue;if(d<best){best=d;hit=L.m[k];amb=false}else if(d===best&&L.m[k][0]!==hit[0])amb=true}return amb?null:hit}
 function items(t,L){var tl=t.toLowerCase();
- // Fjern almindelige bære-ord ("nummer 8", "number eight" osv.)
  tl=tl.replace(/\b(nummer|numre|nummeret|nr|tal|number|numbers|numero|broj|номер)\b/gi,' ');
- if(L.c==='da-DK')tl=tl.replace(/halv\s+/g,'halv').replace(/(\S)\s+indstyve/g,'$1indstyve');
+ if(L.c==='da-DK'){
+   tl=tl.replace(/halv\s+/g,'halv').replace(/(\S)\s+indstyve/g,'$1indstyve');
+   // "en og halvtreds" → enoghalvtreds
+   tl=tl.replace(/\b(en|et|to|tre|fire|fem|seks|syv|otte|ni)\s+og\s+(halvtreds|treds|tres|tyve|tredive|fyrre|halvfjerds|firs|halvfems)\b/g,'$1og$2');
+ }
  var tk=tl.replace(/[^\p{L}\p{N}]+/gu,' ').trim().split(' '),out=[];if(!tk[0])return out;
  for(var i=0;i<tk.length;i++){var w=tk[i];if(L.rsfx)w=w.replace(L.rsfx,'');
   if(L.ig.indexOf(w)>-1)continue;
+  if(L.c==='da-DK'&&DA_COMP[w]!=null){out.push({v:DA_COMP[w],k:'x'});continue}
   if(/^\d+$/.test(w)){var v=parseInt(w,10);if(v<1||v>90)return [];out.push({v:v,k:v<10?'u':(v>=20&&v%10===0?'t':'x')});continue}
   var m=L.m[w]||(L.al&&L.m[L.al[w]]);if(m){out.push({v:m[0],k:m[1]});continue}
   var r=L.rcu&&w.match(L.rcu);if(r){out.push({v:L.m[r[1]][0]+L.m[r[2]][0],k:'x'});continue}
   r=L.rct&&w.match(L.rct);if(r){out.push({v:L.m[r[1]][0]+L.m[r[2]][0],k:'x'});continue}
   m=fz(w,L);if(m){out.push({v:m[0],k:m[1]});continue}
+  // Dansk: ukendt ord midt i snak – spring over i stedet for at droppe hele sætningen
+  if(L.c==='da-DK')continue;
   return []}
  return out}
 function merge(it){var res=[];for(var i=0;i<it.length;i++){var a=it[i],b=it[i+1];
@@ -607,7 +621,7 @@ function handleSpoken(ns,isFinal,rawTxt){
 // iOS: blød model. Android: max én genstart pr. ~3,5 sek – ellers misses 1. tal.
 var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 var pend='',it,rdelay=isIOS?100:50,watchTimer=null,keepAlive=null,lastHeard=0,lastMarked=0,lastRestart=0,restarting=false;
-var MIN_RESTART_GAP=3500;
+var MIN_RESTART_GAP=8000; // Huawei bipper ellers hele tiden
 function wake(on){try{if(on&&navigator.wakeLock){navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}else if(!on&&wl){wl.release();wl=null}}catch(e){}}
 function setM(){
   var txt=LS?t('micOn'):t('micOff');
@@ -617,11 +631,11 @@ function armWatch(){
   lastHeard=Date.now();
   clearTimeout(watchTimer);
   if(isIOS)return;
-  // Hård genstart kun efter 8 sek. uden råbte/markerede tal
+  // Hård genstart kun efter 12 sek. uden råbte/markerede tal
   watchTimer=setTimeout(function(){
     if(!LS||restarting)return;
-    if(Date.now()-lastMarked>=8000) restartRec(true);
-  },8000);
+    if(Date.now()-lastMarked>=12000) restartRec(true);
+  },12000);
 }
 function noteMarked(){
   lastMarked=Date.now();
@@ -731,8 +745,10 @@ function speechLang(){
 }
 function setPhrases(){try{if(typeof SpeechRecognitionPhrase!=='undefined'&&rec&&('phrases' in rec)){var ph=[];Object.keys(LANGS[LI].m).forEach(function(w){ph.push(new SpeechRecognitionPhrase(w,4.0))});rec.phrases=ph}}catch(e){}}
 function startListen(){if(!SR){toast(t('noSpeech'));return}
- LS=true;setM();wake(true);toast(t('listening'));recentSpoken={};
- lastMarked=Date.now();
+ LS=true;setM();wake(true);toast(t('listening'));recentSpoken={};pend='';clearPendDigit(false);
+ // lastMarked langt tilbage: første tal efter snak tæller som "nyt spil"
+ lastMarked=Date.now()-30000;
+ lastRestart=0;
  if(isIOS){
    try{
      var r=ensureRec();
@@ -742,11 +758,12 @@ function startListen(){if(!SR){toast(t('noSpeech'));return}
      lastHeard=Date.now();
    }catch(e){toast('Kunne ikke starte mikrofonen')}
  }else{
-   restartRec(false);
+   // Frisk session ved start – bedre til første tal efter snak
+   restartRec(true);
    clearInterval(keepAlive);
    keepAlive=setInterval(function(){
      if(!LS||restarting)return;
-     if(Date.now()-lastMarked>=8000)restartRec(true);
+     if(Date.now()-lastMarked>=12000)restartRec(true);
    },3000);
  }}
 function toggleListen(){if(LS){clearPendDigit(true);stopListen(t('listenOff'))}else startListen()}
