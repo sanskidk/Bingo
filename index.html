@@ -286,9 +286,11 @@ vb.onclick=function(){VIB=!VIB;try{localStorage.setItem('banko-vib',VIB?'1':'0')
 setV();
 var ht,gp=document.getElementById('grip'),barEl=document.querySelector('.bar'),tx=null;
 function isLand(){return window.matchMedia('(orientation:landscape)').matches}
+var appFs=false; // "app-fuldskærm" på iPhone/iPad (rigtig Fullscreen API findes ofte ikke)
+function isFsActive(){return !!(document.fullscreenElement||appFs)}
 function hideBar(){
   // Kun auto-skjul når fuldskærm er aktiv (knappen er gul)
-  if(!document.fullscreenElement){document.body.classList.remove('hb','hp');return}
+  if(!isFsActive()){document.body.classList.remove('hb','hp');return}
   if(S.edit||rb.dataset.s){sched();return}
   if(isLand())document.body.classList.add('hb');
   else document.body.classList.add('hp');
@@ -297,7 +299,7 @@ function showBar(){document.body.classList.remove('hb');document.body.classList.
 function sched(){clearTimeout(ht);ht=setTimeout(hideBar,6000)}
 gp.onclick=showBar;document.getElementById('ptab').onclick=showBar;
 barEl.addEventListener('pointerdown',sched,true);
-window.addEventListener('resize',function(){var b=document.body.classList;b.remove('hb');if(!(document.fullscreenElement&&!isLand()&&!S.edit))b.remove('hp');sched()});
+window.addEventListener('resize',function(){var b=document.body.classList;b.remove('hb');if(!(isFsActive()&&!isLand()&&!S.edit))b.remove('hp');sched()});
 document.addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX<70?t.clientX:null},{passive:true});
 document.addEventListener('touchmove',function(e){if(tx!==null&&e.touches[0].clientX-tx>45){tx=null;if(document.body.classList.contains('hb'))showBar()}},{passive:true});
 sched();
@@ -776,16 +778,26 @@ function reqFs(){try{var p=document.documentElement.requestFullscreen();if(p&&p.
 function updateFsBtn(){
   if(!fsb)return;
   fsb.textContent=t('fs');
-  if(document.fullscreenElement){fsb.classList.add('on')}
+  if(isFsActive()){fsb.classList.add('on')}
   else{fsb.classList.remove('on');document.body.classList.remove('hb','hp')}
 }
-if(document.fullscreenEnabled && fsb){
+if(fsb){
+  // Vis altid – på iPhone/iPad bruges app-fuldskærm (skjul knapper), ellers rigtig Fullscreen API
   fsb.style.display='';
   fsb.onclick=function(){
-    if(document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}
-    else reqFs();
+    if(document.fullscreenEnabled){
+      if(document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}
+      else reqFs();
+    }else{
+      // iOS m.fl.: ingen rigtig fuldskærm – skjul/vis knapbjælke i stedet
+      appFs=!appFs;
+      updateFsBtn();
+      if(appFs){sched();hideBar()}
+      else showBar();
+    }
   };
   document.addEventListener('fullscreenchange',function(){
+    if(document.fullscreenElement) appFs=false;
     updateFsBtn();
     if(document.fullscreenElement) sched();
   });
